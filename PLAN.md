@@ -53,8 +53,23 @@ after they are answered. Building starts after 2026-12-18 (RoboCars V1 competiti
 Hardware: `server` = Atom x5-Z8350, 4 cores, 2 GB RAM (~1.4 GB free), no AVX (llama.cpp's `sse42`
 build). Desktop = i7-4770S, 32 GB, AVX2 (Quadro K4000 too old for current CUDA builds); often offline.
 
-Candidates: Qwen2.5-0.5B / 1.5B Instruct (Q4_K_M, 0.5 / 1.1 GB) on the server; a 3–4B model on the desktop.
-**Benchmark pending** (llama.cpp b13132 and both models are already in `~/llm-test` on `server`).
+Decision (2026-12-13): the tablet doesn't run a model (see answers below); parsing runs on the laptop / phone.
+
+**Benchmark on the laptop (2026-12-13)**: llama.cpp b13132, CPU, 4 threads, JSON-schema output.
+
+| Model | Time per input | RAM | Result |
+|---|---|---|---|
+| Qwen2.5-0.5B Q4_K_M | ~7 s | 0.6 GB | output lost (cut off in the log) |
+| Qwen2.5-1.5B Q4_K_M | ~11–12 s (53 tok/s prompt, 13 tok/s output) | 1.8 GB | dance: right, except "from 4 January" (a Monday) not moved to the first Sunday; orchestra "Tue and Thu … until end of May": **wrong** (only TU, one-off on today) |
+
+Conclusion: a 1.5B model alone isn't reliable for recurring events. So:
+- **Rules do the structure** (weekdays, "every", "from … to …", "until end of May", times): a
+  deterministic parser with tests; this covers most inputs.
+- The model only fills what the rules leave (title, location, odd phrasing), and its output goes through
+  the same validation (e.g. start date snapped to the first matching weekday).
+- Next test (after 2026-12-18): Qwen2.5-3B / a 4B model on the laptop, and Claude Haiku, on a set of
+  ~20 real example sentences (Czech + English) kept as a test file.
+- The preview + confirm step stays mandatory whatever parsed it.
 
 ## 4. Answers (2026-12-13)
 
