@@ -56,9 +56,27 @@ build). Desktop = i7-4770S, 32 GB, AVX2 (Quadro K4000 too old for current CUDA b
 Candidates: Qwen2.5-0.5B / 1.5B Instruct (Q4_K_M, 0.5 / 1.1 GB) on the server; a 3–4B model on the desktop.
 **Benchmark pending** (llama.cpp b13132 and both models are already in `~/llm-test` on `server`).
 
-## 4. Open questions
+## 4. Answers (2026-12-13)
 
-See the chat of 2026-12-13; answers go here.
+- **Edookit:** also signed in with Google, so no password login for a scraper. Same problem as the
+  intranet: an export link (if Edookit has one) or a reused browser session. Still to check: is
+  there an export / iCal link in the Edookit UI?
+- **Intranet:** a read-only feed has been requested from the teacher who runs it. Waiting for the answer;
+  no scraping meanwhile.
+- **Model:** doesn't have to be local. Preferred: a local model on the laptop or the phone; the
+  tablet only stores and serves. So parsing is a pluggable backend (see below).
+- **Phone:** both: a normal calendar app (DAVx⁵ → CalDAV) **and** the Plum launcher school widget
+  reads the hub (the widget then shows school + everything else).
+- **Google Calendar:** not answered yet; default is read-only (secret iCal URL) at first.
+
+### Parsing backends (follows from the answers)
+
+Rules first; only the rest goes to a model. The client that takes the input does the parsing and
+sends the hub a finished event (after the preview + confirm):
+
+1. **Laptop:** llama.cpp + a small model, run by the `sched` CLI (benchmark below).
+2. **Phone:** llama.cpp in Termux (Plum Console already runs Termux) or the hub's fallback.
+3. **Fallback:** Claude Haiku (`claude -p`, as Anna does) when no local model is at hand.
 
 ## 5. First steps (after 2026-12-18), to be confirmed
 
