@@ -16,7 +16,7 @@ Part of Mission control (the dashboard for all my projects and machines).
 
 ## Status
 
-Planning — see `PLAN.md` (coming). No code yet.
+Planning: see `PLAN.md`. No code yet.
 
 ## Privacy
 
