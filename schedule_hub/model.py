@@ -109,6 +109,11 @@ class Store:
         with self.lock:
             s = Series(**{k: v for k, v in data.items() if k in Series.__dataclass_fields__})
             s.days = [x for x in DAYS if x in s.days]
+            if s.days:  # the first occurrence is on one of its days
+                first = d(s.first)
+                while DAYS[first.weekday()] not in s.days:
+                    first += dt.timedelta(days=1)
+                s.first = first.isoformat()
             self.series[s.id] = s
             self.save()
             return s

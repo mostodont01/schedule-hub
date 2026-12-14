@@ -301,7 +301,8 @@ def match_series(store: Store, words: list[str]) -> list[tuple[Series, float]]:
         if score:
             out.append((s, score))
     out.sort(key=lambda x: -x[1])
-    return out
+    # "chamber orchestra" fits Chamber orchestra (2 words) better than Youth orchestra (1 word)
+    return [x for x in out if x[1] >= out[0][1] - 0.5] if out else out
 
 
 def label(s: Series, store: Store) -> str:
@@ -605,7 +606,12 @@ def parse_cancel(toks: list[Tok], store: Store, ctx: Ctx) -> dict:
     def option(items):
         acts = [{"op": "add_change", "change": {"id": new_id(), "series": s.id, "date": day.isoformat(),
                                                 "kind": "cancel"}} for s, day in items]
-        what = "; ".join(f"“{label(s, store)}” on {fmt(day)}" for s, day in items)
+        def on(s, day):
+            c = store.change_for(s.id, day)
+            if c and c.kind == "move" and c.new_date:
+                return f"on {fmt(dt.date.fromisoformat(c.new_date))} (moved from {fmt(day)})"
+            return f"on {fmt(day)}"
+        what = "; ".join(f"“{label(s, store)}” {on(s, day)}" for s, day in items)
         return {"kind": "cancel", "summary": f"Cancel {what}", "actions": acts}
 
     if len(found) == 1 or (points and not ambiguous):

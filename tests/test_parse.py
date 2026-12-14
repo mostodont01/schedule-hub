@@ -123,3 +123,9 @@ def test_apply_move_then_occurrences(store):
     occ = store.occurrences(dt.date(2026, 12, 21), dt.date(2026, 12, 27))
     chamber = [o for o in occ if o["series"] == "chamber"]
     assert len(chamber) == 1 and chamber[0]["date"] == "2026-12-24" and chamber[0]["status"] == "moved"
+
+
+def test_cancel_label_shows_where_a_moved_one_is(store):
+    store.put_change({"series": "chamber", "date": "2026-12-25", "kind": "move", "new_date": "2026-12-24"})
+    res = p("no chamber orchestra next week", store)
+    assert "Thu 24 Dec 2026 (moved from Fri 25 Dec 2026)" in res["summary"]

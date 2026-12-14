@@ -32,3 +32,8 @@ def test_delete_series_drops_its_changes(store):
     store.put_change({"series": "youth", "date": "2026-12-16", "kind": "cancel"})
     store.delete_series("youth")
     assert "youth" not in store.series and not store.changes
+
+
+def test_first_snaps_to_a_series_day(store):
+    s = store.put_series({"title": "Band", "first": "2026-11-30", "start": "19:00", "end": "21:00", "days": ["FR"]})
+    assert s.first == "2026-12-04"
